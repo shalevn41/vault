@@ -22,6 +22,17 @@ curl http://localhost:6335/healthz      # Qdrant health
 
 Qdrant dashboard: http://localhost:6335/dashboard
 
+## Backend (dev)
+
+```bash
+cd backend
+.venv/bin/alembic upgrade head        # apply migrations
+.venv/bin/python -m app.seed          # create super_admin from .env
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+API docs (Swagger): http://localhost:8000/api/docs
+
 > Note: Qdrant is exposed on host ports 6335 (REST) / 6336 (gRPC) because 6333/6334 are used by another local project. Inside the compose network it is still `qdrant:6333`.
 
 ## Build status
@@ -29,7 +40,7 @@ Qdrant dashboard: http://localhost:6335/dashboard
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Repo init, docker-compose (postgres + qdrant), .env.example | ✅ |
-| 1 | Backend core: FastAPI, models, migrations, auth | — |
+| 1 | Backend core: FastAPI, models, migrations, auth | ✅ |
 | 2 | Orgs & users CRUD, audit log, org isolation | — |
 | 3 | Document pipeline: upload → parse → chunk → embed | — |
 | 4 | Chat: RAG query, conversations, low-confidence handling | — |
