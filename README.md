@@ -1,0 +1,37 @@
+# Vault
+
+Closed enterprise knowledge assistant. Employees ask questions in chat and get answers grounded only in their organization's approved documents — the knowledge base itself stays hidden. Multi-tenant, self-hostable, Hebrew-first with full RTL support.
+
+## Stack
+
+FastAPI (Python 3.11) · PostgreSQL 16 · Qdrant · OpenAI (`gpt-4o-mini` + `text-embedding-3-large`) · React 18 + Vite + Tailwind · Docker Compose
+
+## Getting started
+
+```bash
+cp .env.example .env   # then fill in the values
+docker compose up -d
+```
+
+Verify:
+
+```bash
+docker compose ps                       # both services should be "healthy"
+curl http://localhost:6335/healthz      # Qdrant health
+```
+
+Qdrant dashboard: http://localhost:6335/dashboard
+
+> Note: Qdrant is exposed on host ports 6335 (REST) / 6336 (gRPC) because 6333/6334 are used by another local project. Inside the compose network it is still `qdrant:6333`.
+
+## Build status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Repo init, docker-compose (postgres + qdrant), .env.example | ✅ |
+| 1 | Backend core: FastAPI, models, migrations, auth | — |
+| 2 | Orgs & users CRUD, audit log, org isolation | — |
+| 3 | Document pipeline: upload → parse → chunk → embed | — |
+| 4 | Chat: RAG query, conversations, low-confidence handling | — |
+| 5 | Frontend: login, chat, documents, analytics, users, orgs | — |
+| 6 | Analytics, feedback, demo seed, full compose | — |
