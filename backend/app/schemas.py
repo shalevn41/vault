@@ -77,6 +77,40 @@ class OrgWithAdminOut(BaseModel):
     admin_user: UserOut
 
 
+class ChatRequest(BaseModel):
+    question: str
+    conversation_id: int | None = None
+
+
+class ChatResponse(BaseModel):
+    conversation_id: int
+    message_id: int
+    answer: str
+    sources: list[str]
+    confidence: float
+
+
+class MessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    role: str
+    content: str
+    confidence: float | None
+    created_at: datetime
+
+
+class ConversationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    started_at: datetime
+
+
+class ConversationDetailOut(ConversationOut):
+    messages: list[MessageOut]
+
+
 class DocumentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

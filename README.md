@@ -4,7 +4,7 @@ Closed enterprise knowledge assistant. Employees ask questions in chat and get a
 
 ## Stack
 
-FastAPI (Python 3.11) · PostgreSQL 16 · Qdrant · OpenAI (`gpt-4o-mini` + `text-embedding-3-large`) · React 18 + Vite + Tailwind · Docker Compose
+FastAPI (Python 3.11) · PostgreSQL 16 · Qdrant · OpenAI (`gpt-4.1-mini` + `text-embedding-3-large`) · React 18 + Vite + Tailwind · Docker Compose
 
 ## Getting started
 
@@ -48,7 +48,7 @@ Generate the 8 fictional Hebrew demo documents (invented content, no real UPS ma
 | 0 | Repo init, docker-compose (postgres + qdrant), .env.example | ✅ |
 | 1 | Backend core: FastAPI, models, migrations, auth | ✅ |
 | 2 | Orgs & users CRUD, audit log, org isolation | ✅ |
-| 3 | Document pipeline: upload → parse → chunk → embed | ✅ (code) — needs OPENAI_API_KEY to verify embeddings |
-| 4 | Chat: RAG query, conversations, low-confidence handling | — |
+| 3 | Document pipeline: upload → parse → chunk → embed | ✅ |
+| 4 | Chat: RAG query, conversations, low-confidence handling | ✅ |
 | 5 | Frontend: login, chat, documents, analytics, users, orgs | — |
 | 6 | Analytics, feedback, demo seed, full compose | — |

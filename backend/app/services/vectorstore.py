@@ -63,6 +63,16 @@ def upsert_chunks(
     get_client().upsert(collection_name=COLLECTION_NAME, points=points)
 
 
+def search_chunks(org_id: int, query_vector: list[float], top_k: int = 6) -> list[qm.ScoredPoint]:
+    result = get_client().query_points(
+        collection_name=COLLECTION_NAME,
+        query=query_vector,
+        query_filter=qm.Filter(must=[qm.FieldCondition(key="org_id", match=qm.MatchValue(value=org_id))]),
+        limit=top_k,
+    )
+    return result.points
+
+
 def delete_document_chunks(document_id: int) -> None:
     get_client().delete(
         collection_name=COLLECTION_NAME,
