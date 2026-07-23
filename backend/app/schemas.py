@@ -75,3 +75,18 @@ class OrgOut(BaseModel):
 class OrgWithAdminOut(BaseModel):
     org: OrgOut
     admin_user: UserOut
+
+
+class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    org_id: int
+    title: str
+    filename: str
+    mime_type: str
+    size_bytes: int
+    status: str
+    uploaded_by: int
+    version: int
+    created_at: datetime

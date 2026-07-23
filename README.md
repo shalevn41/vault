@@ -33,6 +33,12 @@ cd backend
 
 API docs (Swagger): http://localhost:8000/api/docs
 
+Generate the 8 fictional Hebrew demo documents (invented content, no real UPS material):
+
+```bash
+.venv/bin/python scripts/generate_demo_docs.py   # writes into ../demo_docs/
+```
+
 > Note: Qdrant is exposed on host ports 6335 (REST) / 6336 (gRPC) because 6333/6334 are used by another local project. Inside the compose network it is still `qdrant:6333`.
 
 ## Build status
@@ -42,7 +48,7 @@ API docs (Swagger): http://localhost:8000/api/docs
 | 0 | Repo init, docker-compose (postgres + qdrant), .env.example | ✅ |
 | 1 | Backend core: FastAPI, models, migrations, auth | ✅ |
 | 2 | Orgs & users CRUD, audit log, org isolation | ✅ |
-| 3 | Document pipeline: upload → parse → chunk → embed | — |
+| 3 | Document pipeline: upload → parse → chunk → embed | ✅ (code) — needs OPENAI_API_KEY to verify embeddings |
 | 4 | Chat: RAG query, conversations, low-confidence handling | — |
 | 5 | Frontend: login, chat, documents, analytics, users, orgs | — |
 | 6 | Analytics, feedback, demo seed, full compose | — |
