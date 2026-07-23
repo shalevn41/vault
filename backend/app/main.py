@@ -17,7 +17,7 @@ app = FastAPI(title="Vault API", docs_url="/api/docs", openapi_url="/api/openapi
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite dev server (Phase 5)
+    allow_origins=["http://localhost:5190"],  # Vite dev server (Phase 5) — 5173 is taken locally
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

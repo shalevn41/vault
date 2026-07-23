@@ -41,6 +41,16 @@ Generate the 8 fictional Hebrew demo documents (invented content, no real UPS ma
 
 > Note: Qdrant is exposed on host ports 6335 (REST) / 6336 (gRPC) because 6333/6334 are used by another local project. Inside the compose network it is still `qdrant:6333`.
 
+## Frontend (dev)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Opens on http://localhost:5190 (fixed port — 5173 is taken by another local project; must match the CORS origin in `backend/app/main.py`).
+
 ## Build status
 
 | Phase | Scope | Status |
@@ -50,5 +60,5 @@ Generate the 8 fictional Hebrew demo documents (invented content, no real UPS ma
 | 2 | Orgs & users CRUD, audit log, org isolation | ✅ |
 | 3 | Document pipeline: upload → parse → chunk → embed | ✅ |
 | 4 | Chat: RAG query, conversations, low-confidence handling | ✅ |
-| 5 | Frontend: login, chat, documents, analytics, users, orgs | — |
+| 5 | Frontend: login, chat, documents, analytics, users, orgs | 🔶 login + chat done |
 | 6 | Analytics, feedback, demo seed, full compose | — |

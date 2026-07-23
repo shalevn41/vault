@@ -111,6 +111,21 @@ class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut]
 
 
+class FeedbackRequest(BaseModel):
+    rating: str
+    comment: str | None = None
+
+
+class FeedbackOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    message_id: int
+    rating: str
+    comment: str | None
+    created_at: datetime
+
+
 class DocumentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
