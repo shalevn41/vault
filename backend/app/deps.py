@@ -41,3 +41,12 @@ def require_roles(*roles: Role):
         return user
 
     return checker
+
+
+def get_current_org_id(user: User = Depends(get_current_user)) -> int:
+    """The single seam every org-scoped query must go through — org_id always
+    comes from the caller's JWT-derived user, never from a client-supplied
+    body/query param."""
+    if user.org_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This action requires an organization-scoped account")
+    return user.org_id

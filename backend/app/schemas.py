@@ -19,6 +19,7 @@ class UserOut(BaseModel):
     email: EmailStr
     full_name: str
     role: str
+    status: str
     org_id: int | None
     last_login: datetime | None
 
@@ -33,3 +34,44 @@ class TokenResponse(BaseModel):
 class AccessTokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    full_name: str
+    password: str
+    role: str
+
+
+class UserUpdate(BaseModel):
+    full_name: str | None = None
+    role: str | None = None
+    status: str | None = None
+
+
+class OrgCreate(BaseModel):
+    name: str
+    slug: str
+    admin_email: EmailStr
+    admin_full_name: str
+    admin_password: str
+
+
+class OrgUpdate(BaseModel):
+    name: str | None = None
+    status: str | None = None
+
+
+class OrgOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    slug: str
+    status: str
+    created_at: datetime
+
+
+class OrgWithAdminOut(BaseModel):
+    org: OrgOut
+    admin_user: UserOut

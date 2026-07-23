@@ -41,7 +41,7 @@ API docs (Swagger): http://localhost:8000/api/docs
 |---|---|---|
 | 0 | Repo init, docker-compose (postgres + qdrant), .env.example | ✅ |
 | 1 | Backend core: FastAPI, models, migrations, auth | ✅ |
-| 2 | Orgs & users CRUD, audit log, org isolation | — |
+| 2 | Orgs & users CRUD, audit log, org isolation | ✅ |
 | 3 | Document pipeline: upload → parse → chunk → embed | — |
 | 4 | Chat: RAG query, conversations, low-confidence handling | — |
 | 5 | Frontend: login, chat, documents, analytics, users, orgs | — |
