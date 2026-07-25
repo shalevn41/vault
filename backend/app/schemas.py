@@ -111,6 +111,28 @@ class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut]
 
 
+class AnalyticsSummary(BaseModel):
+    questions_this_week: int
+    active_users: int
+    failed_percentage: float
+
+
+class TopQuestion(BaseModel):
+    question: str
+    count: int
+
+
+class FailedQuestion(BaseModel):
+    question: str
+    count: int
+    avg_confidence: float
+
+
+class UsagePoint(BaseModel):
+    date: str
+    count: int
+
+
 class FeedbackRequest(BaseModel):
     rating: str
     comment: str | None = None

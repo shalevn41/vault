@@ -1,4 +1,6 @@
-const BASE_URL = 'http://localhost:8000/api/v1'
+// Relative on purpose: in dev the Vite proxy forwards /api to the backend, and
+// in Docker nginx does the same. Same-origin in both, so no CORS is involved.
+const BASE_URL = '/api/v1'
 
 const ACCESS_TOKEN_KEY = 'vault_access_token'
 const REFRESH_TOKEN_KEY = 'vault_refresh_token'

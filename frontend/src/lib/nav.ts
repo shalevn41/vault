@@ -11,6 +11,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "צ'אט", path: '/chat', roles: ['viewer', 'editor', 'org_admin'] },
   { label: 'מסמכים', path: '/documents', roles: ['editor'] },
+  { label: 'אנליטיקס', path: '/analytics', roles: ['editor', 'org_admin'] },
   { label: 'משתמשים', path: '/users', roles: ['org_admin'] },
   { label: 'ארגונים', path: '/orgs', roles: ['super_admin'] },
 ]

@@ -5,6 +5,7 @@ import { defaultPathForRole } from './lib/nav'
 import { Login } from './pages/Login'
 import { Chat } from './pages/Chat'
 import { Documents } from './pages/Documents'
+import { Analytics } from './pages/Analytics'
 import { Users } from './pages/Users'
 import { Orgs } from './pages/Orgs'
 
@@ -42,6 +43,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['editor']}>
                 <Documents />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute allowedRoles={['editor', 'org_admin']}>
+                <Analytics />
               </ProtectedRoute>
             }
           />
