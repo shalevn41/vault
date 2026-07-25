@@ -49,7 +49,24 @@ npm install
 npm run dev
 ```
 
-Opens on http://localhost:5190 (fixed port — 5173 is taken by another local project; must match the CORS origin in `backend/app/main.py`).
+Opens on http://localhost:5190 (fixed port — 5173 is taken by another local project). The dev server proxies `/api` to the backend on 8000, so the frontend uses relative API paths in both dev and Docker.
+
+## Full stack (Docker)
+
+```bash
+docker compose up -d --build
+```
+
+- App: http://localhost:8080
+- API (direct): http://localhost:8000/api/docs
+
+Migrations and the super_admin seed run automatically on backend startup.
+
+Load the demo organization (needs `OPENAI_API_KEY` — ingests documents and generates sample answers):
+
+```bash
+docker compose exec backend python scripts/seed_demo.py
+```
 
 ## Build status
 
@@ -60,5 +77,5 @@ Opens on http://localhost:5190 (fixed port — 5173 is taken by another local pr
 | 2 | Orgs & users CRUD, audit log, org isolation | ✅ |
 | 3 | Document pipeline: upload → parse → chunk → embed | ✅ |
 | 4 | Chat: RAG query, conversations, low-confidence handling | ✅ |
-| 5 | Frontend: login, chat, documents, analytics, users, orgs | 🔶 login + chat done |
-| 6 | Analytics, feedback, demo seed, full compose | — |
+| 5 | Frontend: login, chat, documents, analytics, users, orgs | ✅ |
+| 6 | Analytics, feedback, demo seed, full compose | ✅ |
