@@ -10,13 +10,13 @@ Why it beats Copilot Notebooks (these are product requirements, not marketing):
 3. Real role-based permissions with complete isolation between organizations.
 4. Deployable inside the customer's own infrastructure (Docker Compose) — data never leaves.
 
-## Who is building this
+## Working conventions
 
-Noam is a junior builder. He is strong on concepts and n8n/no-code, but needs:
-- Step-by-step terminal instructions, one command at a time, with expected output described.
-- "Why" explained briefly before "how".
-- Never assume he knows a CLI flag or file location — spell it out.
-- All commits and code in English. All explanations to Noam in Hebrew (RTL).
+- Terminal instructions are given one command at a time, with the expected output described.
+- Explain the "why" briefly before the "how".
+- Never assume a CLI flag or file location is known — spell it out.
+- All code, commits and identifiers in English. All discussion in Hebrew (RTL).
+- Each build phase ends with an explicit verification step before the next one starts.
 
 ## Tech stack (FINAL — do not substitute)
 
@@ -118,7 +118,7 @@ The client explicitly chose this direction (Up Digital / helloupdigital.com refe
 
 ## Demo content
 
-Create `/demo_docs` with 8 FICTIONAL Hebrew import-procedure documents (as .docx), realistic in structure but invented in content (e.g. "נוהל שחרור משלוח אישי", "נוהל טיפול בחוסר מסמכים", "נוהל עמיל מכס חדש"). Never use real UPS material. Seed script loads them into a demo org ("Global Logistics Ltd") with sample users for each role.
+Create `/demo_docs` with 8 FICTIONAL Hebrew import-procedure documents (as .docx), realistic in structure but invented in content (e.g. "נוהל שחרור משלוח אישי", "נוהל טיפול בחוסר מסמכים", "נוהל עמיל מכס חדש"). All demo content must be invented — never use real customer material. Seed script loads them into a demo org ("Global Logistics Ltd") with sample users for each role.
 
 ## Build phases — work through these IN ORDER, confirm each phase runs before the next
 
