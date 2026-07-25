@@ -81,9 +81,13 @@ def update_user(
 ) -> User:
     target = _get_user_in_own_org(db, user_id, org_id)
 
-    changing_role_or_status = body.role is not None or body.status is not None
-    if target.id == actor.id and changing_role_or_status:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="cannot change your own role or status")
+    # An org_admin may never change an org_admin's role or status — not a peer's,
+    # and not their own. Only a super_admin can, via /orgs/{org_id}/users/{id}.
+    if target.role == Role.org_admin and (body.role is not None or body.status is not None):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="only a super_admin may change an org_admin's role or status",
+        )
 
     changes: dict = {}
     if body.full_name is not None:
@@ -124,8 +128,13 @@ def deactivate_user(
     org_id: int = Depends(get_current_org_id),
 ) -> None:
     target = _get_user_in_own_org(db, user_id, org_id)
-    if target.id == actor.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="cannot deactivate your own account")
+    # Covers both a peer org_admin and the caller themselves (an org_admin
+    # cannot lock themselves out). Only a super_admin may deactivate an org_admin.
+    if target.role == Role.org_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="only a super_admin may deactivate an org_admin",
+        )
 
     # Soft delete only: the frontend spec calls this "deactivate", and a hard
     # delete would break FK references from documents/messages/feedback.

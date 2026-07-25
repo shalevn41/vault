@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token, create_refresh_token, decode_token, verify_password
 from app.db import get_db
-from app.deps import get_current_user
-from app.models import Organization, OrgStatus, User, UserStatus
+from app.deps import get_current_user, org_is_active
+from app.models import User, UserStatus
 from app.schemas import AccessTokenResponse, LoginRequest, RefreshRequest, TokenResponse, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -24,10 +24,8 @@ def login(body: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
         raise _login_error
     if user.status != UserStatus.active:
         raise _login_error
-    if user.org_id is not None:
-        org = db.get(Organization, user.org_id)
-        if org is None or org.status != OrgStatus.active:
-            raise _login_error
+    if not org_is_active(db, user.org_id):
+        raise _login_error
 
     user.last_login = datetime.now(timezone.utc)
     db.commit()
@@ -51,6 +49,9 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)) -> AccessTokenR
         raise invalid
     user = db.get(User, int(payload["sub"]))
     if user is None or user.status != UserStatus.active:
+        raise invalid
+    # Without this, a user in a suspended org could renew access tokens forever.
+    if not org_is_active(db, user.org_id):
         raise invalid
     return AccessTokenResponse(access_token=create_access_token(user.id, user.org_id, user.role.value))
 
