@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Sidebar } from '../components/Sidebar'
+import { Layout } from '../components/Layout'
 import { ChatMessageCard, type ChatMessage } from '../components/ChatMessageCard'
 import { apiJson } from '../lib/api'
 
@@ -59,10 +59,8 @@ export function Chat() {
   }
 
   return (
-    <div className="flex h-screen bg-bg">
-      <Sidebar />
-
-      <main className="flex flex-1 flex-col">
+    <Layout>
+      <>
         <div className="flex-1 overflow-y-auto px-6 py-6">
           {messages.length === 0 ? (
             <div className="flex h-full items-center justify-center">
@@ -97,7 +95,7 @@ export function Chat() {
             </button>
           </div>
         </form>
-      </main>
-    </div>
+      </>
+    </Layout>
   )
 }

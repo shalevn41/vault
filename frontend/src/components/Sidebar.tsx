@@ -1,28 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-
-interface NavItem {
-  label: string
-  path: string
-  roles: Array<'super_admin' | 'org_admin' | 'editor' | 'viewer'>
-}
-
-// עוד פריטים (מסמכים / משתמשים / ארגונים / אנליטיקס) יצטרפו לרשימה הזו
-// כשהמסכים המתאימים ייבנו — כל אחד עם ה-roles שמורשים לראות אותו.
-const NAV_ITEMS: NavItem[] = [{ label: 'צ\'אט', path: '/chat', roles: ['viewer', 'editor', 'org_admin'] }]
-
-const ROLE_LABELS: Record<string, string> = {
-  super_admin: 'מנהל-על',
-  org_admin: 'מנהל ארגון',
-  editor: 'עורך',
-  viewer: 'צופה',
-}
+import { navItemsForRole, ROLE_LABELS } from '../lib/nav'
 
 export function Sidebar() {
   const { user, logout } = useAuth()
   if (!user) return null
 
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(user.role))
+  const items = navItemsForRole(user.role)
 
   return (
     <aside className="flex h-screen w-60 shrink-0 flex-col border-s border-border bg-surface">
