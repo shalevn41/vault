@@ -1,6 +1,8 @@
-// Relative on purpose: in dev the Vite proxy forwards /api to the backend, and
-// in Docker nginx does the same. Same-origin in both, so no CORS is involved.
-const BASE_URL = '/api/v1'
+// Relative by default: in dev the Vite proxy forwards /api to the backend, and
+// in docker-compose nginx does the same — same-origin, no CORS involved.
+// When the frontend and backend are separate public deployments (e.g. Railway,
+// each on its own domain), VITE_API_BASE_URL is baked in at build time instead.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 const ACCESS_TOKEN_KEY = 'vault_access_token'
 const REFRESH_TOKEN_KEY = 'vault_refresh_token'

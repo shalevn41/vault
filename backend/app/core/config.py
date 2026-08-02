@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     super_admin_email: str = ""
     super_admin_password: str = ""
 
+    # Comma-separated list. Defaults cover local dev (Vite) and docker-compose
+    # (nginx proxies same-origin, so CORS isn't strictly needed there, but it's
+    # harmless to allow). Production adds its real frontend domain via this var.
+    cors_origins: str = "http://localhost:5190"
+
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7

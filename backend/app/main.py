@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import api_router
+from app.core.config import settings
 from app.services.vectorstore import ensure_collection
 
 
@@ -17,7 +18,7 @@ app = FastAPI(title="Vault API", docs_url="/api/docs", openapi_url="/api/openapi
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5190"],  # Vite dev server (Phase 5) — 5173 is taken locally
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
