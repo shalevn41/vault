@@ -4,37 +4,15 @@ All content is invented for demo purposes — no real UPS or company material.
 Run from backend/:  python scripts/generate_demo_docs.py
 """
 
+import sys
 from pathlib import Path
 
-from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _docx_helpers import generate_docs  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = REPO_ROOT / "demo_docs"
-
-
-def _set_rtl(paragraph) -> None:
-    pPr = paragraph._p.get_or_add_pPr()
-    bidi = OxmlElement("w:bidi")
-    pPr.append(bidi)
-    paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-
-
-def _add_heading(doc: Document, text: str, level: int) -> None:
-    p = doc.add_heading(text, level=level)
-    _set_rtl(p)
-
-
-def _add_paragraph(doc: Document, text: str) -> None:
-    p = doc.add_paragraph(text)
-    _set_rtl(p)
-
-
-def _add_numbered(doc: Document, items: list[str]) -> None:
-    for item in items:
-        p = doc.add_paragraph(item, style="List Number")
-        _set_rtl(p)
 
 
 DOCS = [
@@ -187,26 +165,8 @@ DOCS = [
 ]
 
 
-def build_docx(spec: dict) -> Document:
-    doc = Document()
-    _add_heading(doc, spec["title"], level=1)
-    for heading, paragraphs in spec["sections"]:
-        _add_heading(doc, heading, level=2)
-        if heading == "שלבי הנוהל":
-            _add_numbered(doc, paragraphs)
-        else:
-            for para in paragraphs:
-                _add_paragraph(doc, para)
-    return doc
-
-
 def main() -> None:
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    for spec in DOCS:
-        doc = build_docx(spec)
-        out_path = OUTPUT_DIR / spec["filename"]
-        doc.save(out_path)
-        print(f"created: {out_path.relative_to(REPO_ROOT)}")
+    generate_docs(DOCS, OUTPUT_DIR, REPO_ROOT)
 
 
 if __name__ == "__main__":

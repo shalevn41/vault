@@ -9,6 +9,9 @@ questions are scripted here, though the answers are produced by the real RAG
 pipeline against the demo documents, and the timestamps are backdated across
 the last ~10 days so the usage chart is not a single column.
 
+The core functions (get_or_create_org, get_or_create_users, ingest_documents)
+are reused by scripts/seed_additional_orgs.py for the other demo orgs.
+
 Idempotent and additive: existing organizations and users are never touched.
 
 Run from backend/:  python scripts/seed_demo.py
@@ -49,6 +52,7 @@ DEMO_DOCS_DIR = REPO_ROOT / "demo_docs"
 ORG_NAME = "Global Logistics Ltd"
 ORG_SLUG = "global-logistics"
 
+# (email, full_name, role, password)
 DEMO_USERS = [
     ("admin@globallogistics.demo", "מיכל אדמין", Role.org_admin, "DemoAdmin123"),
     ("editor@globallogistics.demo", "יוסי עורך", Role.editor, "DemoEditor123"),
@@ -90,19 +94,21 @@ LOW_CONFIDENCE_THRESHOLD = 0.35
 NOT_FOUND_ANSWER = "לא מצאתי תשובה לכך בנהלים"
 
 
-def get_or_create_org(db) -> tuple[Organization, bool]:
-    org = db.scalar(select(Organization).where(Organization.slug == ORG_SLUG))
+def get_or_create_org(db, *, name: str, slug: str) -> tuple[Organization, bool]:
+    org = db.scalar(select(Organization).where(Organization.slug == slug))
     if org:
         return org, False
-    org = Organization(name=ORG_NAME, slug=ORG_SLUG, status=OrgStatus.active)
+    org = Organization(name=name, slug=slug, status=OrgStatus.active)
     db.add(org)
     db.flush()
     return org, True
 
 
-def get_or_create_users(db, org: Organization) -> dict[Role, User]:
-    users: dict[Role, User] = {}
-    for email, full_name, role, password in DEMO_USERS:
+def get_or_create_users(db, org: Organization, users_spec: list[tuple[str, str, Role, str]]) -> dict[str, User]:
+    """Keyed by email, not role — an org can have more than one user per role
+    (e.g. two viewers), which a role-keyed dict would silently collapse."""
+    users: dict[str, User] = {}
+    for email, full_name, role, password in users_spec:
         user = db.scalar(select(User).where(User.email == email))
         if user is None:
             user = User(
@@ -116,16 +122,23 @@ def get_or_create_users(db, org: Organization) -> dict[Role, User]:
             db.add(user)
             db.flush()
             print(f"  user created: {email} ({role.value})")
-        users[role] = user
+        users[email] = user
     return users
 
 
-def ingest_documents(db, org: Organization, uploader: User) -> int:
+def ingest_documents(
+    db,
+    org: Organization,
+    uploader: User,
+    *,
+    docs_dir: Path,
+    doc_titles: dict[str, str],
+) -> int:
     ensure_collection()
     created = 0
-    for path in sorted(DEMO_DOCS_DIR.glob("*.docx")):
+    for path in sorted(docs_dir.glob("*.docx")):
         prefix = path.name.split("_")[0]
-        title = DOC_TITLES.get(prefix, path.stem)
+        title = doc_titles.get(prefix, path.stem)
 
         if db.scalar(select(Document).where(Document.org_id == org.id, Document.filename == path.name)):
             continue
@@ -159,56 +172,63 @@ def ingest_documents(db, org: Organization, uploader: User) -> int:
     return created
 
 
-def seed_chat_history(db, org: Organization, users: dict[Role, User]) -> int:
+def ask_question(db, org: Organization, asker: User, question: str, *, asked_at: datetime | None = None) -> dict:
+    """Runs a question through the real RAG pipeline and persists it like a
+    genuine chat turn. Returns a dict with the answer, confidence and sources
+    for callers that want to print/verify the result."""
+    asked_at = asked_at or datetime.now(timezone.utc)
+
+    conversation = Conversation(org_id=org.id, user_id=asker.id, started_at=asked_at)
+    db.add(conversation)
+    db.flush()
+
+    start = time.perf_counter()
+    results = search_chunks(org.id, embed_texts([question])[0], top_k=6)
+    top_score = results[0].score if results else 0.0
+
+    if top_score < LOW_CONFIDENCE_THRESHOLD:
+        answer = NOT_FOUND_ANSWER
+        sources: list[str] = []
+    else:
+        chunks = [r.payload for r in results]
+        answer = generate_answer(question, chunks)
+        sources = list(dict.fromkeys(c["document_title"] for c in chunks))
+    latency_ms = int((time.perf_counter() - start) * 1000)
+
+    # created_at must be set explicitly: the column default is now(), which
+    # would put every seeded message on today and flatten the usage chart
+    # when asked_at is backdated.
+    db.add(Message(conversation_id=conversation.id, role=MessageRole.user, content=question, created_at=asked_at))
+    db.flush()
+    db.add(
+        Message(
+            conversation_id=conversation.id,
+            role=MessageRole.assistant,
+            content=answer,
+            retrieved_chunk_ids=[str(r.id) for r in results],
+            confidence=top_score,
+            latency_ms=latency_ms,
+            created_at=asked_at,
+        )
+    )
+
+    return {"answer": answer, "confidence": top_score, "sources": sources}
+
+
+def seed_chat_history(db, org: Organization, users: dict[str, User]) -> int:
     if db.scalar(select(Conversation).where(Conversation.org_id == org.id)):
         print("  chat history already present — skipping")
         return 0
 
-    askers = [users[Role.viewer], users[Role.editor]]
+    askers = [users["viewer@globallogistics.demo"], users["editor@globallogistics.demo"]]
     created = 0
 
     for index, (question, days_ago) in enumerate(DEMO_QUESTIONS):
         asker = askers[index % len(askers)]
         asked_at = datetime.now(timezone.utc) - timedelta(days=days_ago, hours=index % 7)
-
-        conversation = Conversation(org_id=org.id, user_id=asker.id, started_at=asked_at)
-        db.add(conversation)
-        db.flush()
-
-        start = time.perf_counter()
-        results = search_chunks(org.id, embed_texts([question])[0], top_k=6)
-        top_score = results[0].score if results else 0.0
-
-        if top_score < LOW_CONFIDENCE_THRESHOLD:
-            answer = NOT_FOUND_ANSWER
-        else:
-            answer = generate_answer(question, [r.payload for r in results])
-        latency_ms = int((time.perf_counter() - start) * 1000)
-
-        # created_at must be set explicitly: the column default is now(), which
-        # would put every seeded message on today and flatten the usage chart.
-        db.add(
-            Message(
-                conversation_id=conversation.id,
-                role=MessageRole.user,
-                content=question,
-                created_at=asked_at,
-            )
-        )
-        db.flush()
-        db.add(
-            Message(
-                conversation_id=conversation.id,
-                role=MessageRole.assistant,
-                content=answer,
-                retrieved_chunk_ids=[str(r.id) for r in results],
-                confidence=top_score,
-                latency_ms=latency_ms,
-                created_at=asked_at,
-            )
-        )
+        result = ask_question(db, org, asker, question, asked_at=asked_at)
         created += 1
-        flag = "low confidence" if top_score < LOW_CONFIDENCE_THRESHOLD else f"{top_score:.2f}"
+        flag = "low confidence" if result["confidence"] < LOW_CONFIDENCE_THRESHOLD else f"{result['confidence']:.2f}"
         print(f"  q{index + 1:02d} ({days_ago}d ago) [{flag}] {question}")
 
     return created
@@ -219,13 +239,14 @@ def main() -> None:
         raise SystemExit(f"demo_docs not found at {DEMO_DOCS_DIR} — run scripts/generate_demo_docs.py first")
 
     with SessionLocal() as db:
-        org, org_created = get_or_create_org(db)
+        org, org_created = get_or_create_org(db, name=ORG_NAME, slug=ORG_SLUG)
         print(f"organization: {org.name} ({'created' if org_created else 'already existed'})")
 
-        users = get_or_create_users(db, org)
+        users = get_or_create_users(db, org, DEMO_USERS)
         db.commit()
 
-        docs = ingest_documents(db, org, users[Role.editor])
+        editor = users["editor@globallogistics.demo"]
+        docs = ingest_documents(db, org, editor, docs_dir=DEMO_DOCS_DIR, doc_titles=DOC_TITLES)
         db.commit()
         print(f"documents ingested: {docs}")
 
